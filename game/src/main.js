@@ -373,14 +373,52 @@ function stageShot(name) {
     return;
   }
   if (name === 'battle') {
-    setupRace(0, 2);
-    state.autoDrive = true;
-    runSimulationUntil((s) => {
-      const progresses = state.cars.map((c) => c.progress);
-      const spread = Math.max(...progresses) - Math.min(...progresses);
-      return s.raceTime > 5 && spread < 260;
-    }, 30);
-    state.autoDrive = false;
+    // Spaced battle on Neon Loop: a frozen staging pose (like the cover).
+    // The live field bunches into a pile, so the four cars are parked a
+    // car-length apart through the bottom sweeper on lap 2, each with
+    // daylight between it and the next — close racing, not a collision.
+    // The NEON LOOP sign and the bridge sit just above the pack in frame.
+    setupRace(2, 2); // Neon Loop, Balanced
+    const track = state.track;
+    const player = state.player;
+    state.cameraZoom = 0.88; // tight framing, but the NEON LOOP sign stays clear of the gap text
+    // Lap 2, 13.2 s in: lap 1 took 0:26.418 (the seeded best lap).
+    const lap1 = 26.418;
+    state.raceTime = lap1 + 13.182;
+    // Along-track slots, 150 px apart (~a car-length of daylight between
+    // bumpers), each nudged sideways off the centreline like real racers:
+    // VEX leads, YOU chase in P2, NOVA and JUNO behind.
+    const baseAlong = 3090; // bottom sweeper, heading west past (1251, 1367)
+    const slots = [
+      { car: state.cars.find((c) => c.driverName === 'VEX'), along: baseAlong + 150, lateral: -12, speed: 345 },
+      { car: player, along: baseAlong, lateral: 10, speed: 340 },
+      { car: state.cars.find((c) => c.driverName === 'NOVA'), along: baseAlong - 150, lateral: -14, speed: 332 },
+      { car: state.cars.find((c) => c.driverName === 'JUNO'), along: baseAlong - 300, lateral: 12, speed: 325 },
+    ];
+    for (const slot of slots) {
+      const car = slot.car;
+      const spot = pointAtDistance(track, slot.along);
+      const nx = -Math.sin(spot.angle);
+      const ny = Math.cos(spot.angle);
+      car.x = spot.x + nx * slot.lateral;
+      car.y = spot.y + ny * slot.lateral;
+      car.angle = spot.angle;
+      car.trackIndex = spot.index;
+      car.lastAlong = slot.along;
+      car.lap = 2;
+      car.progress = track.totalLength + slot.along;
+      car.lapStart = lap1;
+      car.raceTime = state.raceTime;
+      car.lastLapMs = lap1;
+      car.bestLap = lap1;
+      car.speed = slot.speed; // ~211 km/h for the player: a sweeper, not a launch
+      car.velX = Math.cos(spot.angle) * slot.speed;
+      car.velY = Math.sin(spot.angle) * slot.speed;
+      car.drifting = false;
+    }
+    state.positions = racePositions(state.cars);
+    updateGapText();
+    state.lapFlash = 0;
     state.screen = SCREEN_RACE;
     return;
   }
