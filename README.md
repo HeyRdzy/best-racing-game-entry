@@ -87,7 +87,8 @@ game/
 ## Screenshots
 
 Real renders of the game, taken in a headless browser: `1-cover.jpg`
-(mid-race drift in a corner), `2-start.jpg` (start lights), `3-battle.jpg`
+(solo hero shot — the red Comet alone, mid-drift on the run to the finish
+line, lap 2), `2-start.jpg` (start lights), `3-battle.jpg`
 (close racing with the AI field), `4-results.jpg` (results screen).
 
 ## License

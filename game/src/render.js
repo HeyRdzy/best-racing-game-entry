@@ -30,8 +30,7 @@ export function createRenderer(canvas) {
   resize(1280, 720);
 
   /** Camera: centred on the player, clamped to the world. */
-  function cameraFor(player, track) {
-    const zoom = 0.62;
+  function cameraFor(player, track, zoom = 0.62) {
     const cx = Math.max(width / 2 / zoom, Math.min(2600 - width / 2 / zoom, player.x));
     const cy = Math.max(height / 2 / zoom, Math.min(1650 - height / 2 / zoom, player.y));
     return { x: cx, y: cy, zoom };
@@ -413,7 +412,7 @@ export function createRenderer(canvas) {
 
   function drawWorld(state) {
     const player = state.player;
-    const cam = cameraFor(player, state.track);
+    const cam = cameraFor(player, state.track, state.cameraZoom);
     shake = player.scraping ? 5 : Math.max(0, shake - 0.4);
     const sx = (Math.random() - 0.5) * shake;
     const sy = (Math.random() - 0.5) * shake;
@@ -425,8 +424,20 @@ export function createRenderer(canvas) {
     drawTrack(state);
     drawSkidMarks(state);
     drawParticles(state);
-    // AI cars first, player on top.
-    for (const c of state.cars) if (!c.isPlayer) drawCar(c, false, c.driverName || c.name);
+    // AI cars first, player on top. Name labels stay readable: the player
+    // always, plus the rival directly ahead and the rival directly behind —
+    // and a rival's label is hidden when another car is close enough that
+    // the two labels would collide into mush.
+    const ordered = [...state.cars].sort((a, b) => b.progress - a.progress);
+    const playerIdx = ordered.indexOf(player);
+    const labelled = new Set([player]);
+    if (ordered[playerIdx - 1]) labelled.add(ordered[playerIdx - 1]);
+    if (ordered[playerIdx + 1]) labelled.add(ordered[playerIdx + 1]);
+    for (const c of state.cars) {
+      if (c.isPlayer) continue;
+      const crowded = state.cars.some((o) => o !== c && Math.hypot(o.x - c.x, o.y - c.y) < 120);
+      drawCar(c, false, labelled.has(c) && !crowded ? (c.driverName || c.name) : '');
+    }
     drawCar(player, true, 'YOU · ' + player.name);
     ctx.restore();
     drawSpeedLines(state);

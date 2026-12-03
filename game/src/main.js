@@ -306,13 +306,69 @@ function stageShot(name) {
     return;
   }
   if (name === 'cover') {
+    // Solo hero shot: the red Comet alone, mid-drift on the run to the
+    // finish line on Harbor Switchbacks, lap 2, with a real best lap.
+    // No rivals: the hero car must read at a glance, with no label mush.
     setupRace(1, 0); // Harbor Switchbacks, Comet: the drifty car
-    state.autoDrive = true;
-    runSimulationUntil((s) => {
-      const p = state.player;
-      return s.raceTime > 6 && p.drifting && Math.abs(p.speed) > 220;
-    }, 45);
-    state.autoDrive = false;
+    const player = state.player;
+    state.cars = [player];
+    state.aiDrivers = [];
+    state.positions = racePositions(state.cars);
+    state.cameraZoom = 0.95; // tighter framing: the hero car reads large
+    const track = state.track;
+    // Final approach, just before the last corner onto the finish straight:
+    // the checkered line is just ahead, up-frame, and the S-curves sweep
+    // away to the right behind the car.
+    const along = 5400;
+    const spot = pointAtDistance(track, along);
+    player.x = spot.x;
+    player.y = spot.y;
+    player.trackIndex = spot.index;
+    player.lastAlong = along;
+    // Mid-race lap 2, most of the way round, with a recorded best lap.
+    player.lap = 2;
+    player.progress = track.totalLength + along;
+    player.lapStart = 74.5; // 22 s into lap 2
+    player.raceTime = 96.5;
+    player.lastLapMs = 58.234;
+    player.bestLap = 58.234;
+    state.raceTime = 96.5;
+    // Mid-drift pose: nose yawed off the racing line, velocity along it.
+    const yaw = 0.65;
+    player.angle = spot.angle + yaw;
+    player.speed = 315; // ~195 km/h
+    player.velX = Math.cos(spot.angle) * player.speed;
+    player.velY = Math.sin(spot.angle) * player.speed;
+    player.drifting = true;
+    // Skid marks trailing behind, following the racing line.
+    for (let d = along - 420; d < along - 8; d += 12) {
+      const p = pointAtDistance(track, d);
+      const q = pointAtDistance(track, d + 12);
+      const nx = -Math.sin(p.angle);
+      const ny = Math.cos(p.angle);
+      for (const side of [-9, 9]) {
+        state.skidMarks.push({
+          x1: p.x + nx * side, y1: p.y + ny * side,
+          x2: q.x + nx * side, y2: q.y + ny * side,
+          life: 1,
+        });
+      }
+    }
+    // Tyre smoke trailing behind the car: a loose plume, not a dotted line.
+    for (let i = 0; i < 16; i++) {
+      const p = pointAtDistance(track, along - 25 - i * 16);
+      state.particles.push({
+        kind: 'smoke',
+        x: p.x + (random() - 0.5) * 44,
+        y: p.y + (random() - 0.5) * 44,
+        vx: (random() - 0.5) * 30,
+        vy: (random() - 0.5) * 30,
+        size: 10 + random() * 10,
+        life: 0.7,
+        maxLife: 0.9,
+      });
+    }
+    state.lapFlash = 0;
     state.screen = SCREEN_RACE;
     return;
   }
