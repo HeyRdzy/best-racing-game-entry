@@ -371,6 +371,9 @@ let last = performance.now();
 let accumulator = 0;
 
 function tick(dt) {
+  // Shot staging (?shot=...) freezes the staged scene: the screenshot must
+  // show the exact frame the simulation reached, not a decayed one.
+  if (shot) return;
   // Edge-triggered actions.
   if (input.takeAction(ACTION_PAUSE)) {
     if (state.screen === SCREEN_RACE || state.screen === SCREEN_COUNTDOWN) {

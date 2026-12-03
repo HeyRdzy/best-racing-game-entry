@@ -131,5 +131,5 @@ export function drawMinimap(ctx, state, width, height) {
   ctx.fillStyle = '#9a9aa8';
   ctx.font = '11px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('TRACK MAP', mx, my - 12 + 8);
+  ctx.fillText('TRACK MAP', mx, my - 14);
 }

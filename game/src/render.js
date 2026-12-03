@@ -487,10 +487,10 @@ export function createRenderer(canvas) {
       const w = 300;
       const h = 150;
       const selected = state.trackIndex === i;
-      ctx.fillStyle = selected ? '#ffd23e' : 'rgba(20,20,28,0.92)';
+      ctx.fillStyle = selected ? '#ffd23e' : '#2a2a33';
       roundRect(x - 4, y - 4, w + 8, h + 8, 12);
       ctx.fill();
-      ctx.fillStyle = selected ? '#14141c' : '#ffffff';
+      ctx.fillStyle = selected ? '#ffd23e' : '#1c1c26';
       roundRect(x, y, w, h, 10);
       ctx.fill();
       ctx.fillStyle = selected ? '#14141c' : '#ffd23e';
@@ -605,9 +605,9 @@ export function createRenderer(canvas) {
       ctx.fillStyle = isPlayer ? '#ffd23e' : '#ffffff';
       ctx.font = (isPlayer ? 'bold 20px' : '20px') + ' sans-serif';
       ctx.fillText('P' + row.position, x0 + 50, y);
-      ctx.fillText((isPlayer ? 'YOU · ' : '') + row.name, x0 + 190, y);
+      ctx.fillText(row.name, x0 + 190, y);
       ctx.fillText(row.car, x0 + 380, y);
-      ctx.fillText(row.time, x0 + 560, y);
+      ctx.fillText(formatTime(row.time), x0 + 560, y);
     });
     ctx.fillStyle = '#ffffff';
     ctx.font = '20px sans-serif';

@@ -141,9 +141,10 @@ export function stepCarPhysics(car, ctrl, dt, track) {
   car.speed -= car.speed * 0.12 * dt; // drag
   if (Math.abs(car.speed) < 2 && ctrl.throttle === 0 && ctrl.brake === 0) car.speed = 0;
 
-  // --- steering: sharper at low speed, and only while moving ---
-  const speedFactor = Math.min(1, Math.abs(car.speed) / 180);
-  const targetSteer = ctrl.steer * (1.25 - 0.55 * Math.min(1, Math.abs(car.speed) / def.topSpeed));
+  // --- steering: strong even at low speed (hairpins, recovering from grass),
+  // easing off a little at top speed so the car stays stable flat out ---
+  const speedFactor = 0.45 + 0.55 * Math.min(1, Math.abs(car.speed) / 200);
+  const targetSteer = ctrl.steer * (1.15 - 0.6 * Math.min(1, Math.abs(car.speed) / def.topSpeed));
   car.steerAngle += (targetSteer - car.steerAngle) * Math.min(1, dt * 10);
   const yawRate = car.steerAngle * def.steer * speedFactor * Math.sign(car.speed || 1);
   car.angle += yawRate * dt;
@@ -152,7 +153,7 @@ export function stepCarPhysics(car, ctrl, dt, track) {
   const forwardX = Math.cos(car.angle);
   const forwardY = Math.sin(car.angle);
   const lateralG = Math.abs(yawRate) * Math.abs(car.speed);
-  const slideThreshold = def.grip * 150;
+  const slideThreshold = def.grip * 90;
   car.drifting = lateralG > slideThreshold && Math.abs(car.speed) > 170;
   const slip = car.drifting ? def.drift : 0.08;
   // Blend world velocity toward the heading; drift keeps old sideways motion.
@@ -176,9 +177,9 @@ export function stepCarPhysics(car, ctrl, dt, track) {
   const halfWidth = track.width / 2;
   car.offTrack = near.lateral > halfWidth + 6;
   if (car.offTrack) {
-    car.speed *= 1 - 1.9 * dt; // grass/gravel drag
-    car.velX *= 1 - 1.9 * dt;
-    car.velY *= 1 - 1.9 * dt;
+    car.speed *= 1 - 1.4 * dt; // grass/gravel drag
+    car.velX *= 1 - 1.4 * dt;
+    car.velY *= 1 - 1.4 * dt;
     events.smoke = true;
   }
 
